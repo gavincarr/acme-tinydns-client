@@ -1,0 +1,50 @@
+#!/bin/bash
+#
+# Letsencrypt certbot client to work with acme-tinydns-apitinyfile
+#
+
+if [ -z "$CERTBOT_DOMAIN" -o -z "$CERTBOT_VALIDATION" ]; then
+  echo '$CERTBOT_DOMAIN and $CERTBOT_VALIDATION environment variables are required.'
+  exit 2
+fi
+
+if [ -z "$(which curl)" ]; then
+  echo '`curl` is required, but not in $PATH?'
+  exit 3
+fi
+
+# Defaults
+TTL=360
+
+if [ ! -f acme-tinydns-client.conf ]; then
+  echo 'No acme-tinydns-client.conf file found'
+  exit 4
+fi
+
+source acme-tinydns-client.conf
+
+if [ -z "$URL" ]; then
+  echo 'No URL set in acme-tinydns-client.conf!'
+  exit 5
+fi
+
+if [ -z "$CERTBOT_AUTH_OUTPUT" ]; then
+  # Auth mode
+
+  # FIXME: remove -k once finished testing
+  if [ -n "$ATAUSER" -a -n "$ATAPASS" ]; then
+    curl $* -k -u "$ATAUSER:$ATAPASS" -X PUT --data-binary @- $URL/$CERTBOT_DOMAIN <<EOD
+'_acme-challenge.$CERTBOT_DOMAIN:$CERTBOT_VALIDATION:$TTL
+EOD
+
+  else
+    curl $* -k --netrc -X PUT --data-binary @- $URL/$CERTBOT_DOMAIN <<EOD
+'_acme-challenge.$CERTBOT_DOMAIN:$CERTBOT_VALIDATION:$TTL
+EOD
+  fi
+
+else
+  # Cleanup mode
+  curl $* -k --netrc -X DELETE $URL/$CERTBOT_DOMAIN
+fi
+
