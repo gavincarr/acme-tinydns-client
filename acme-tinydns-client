@@ -38,29 +38,27 @@ else
   exit 4
 fi
 
-
 if [ -z "$URL" ]; then
   echo 'No URL set in acme-tinydns-client.conf!'
   exit 5
 fi
 
-if [ -z "$CERTBOT_AUTH_OUTPUT" ]; then
-  # Auth mode
+ME=$(basename $0)
+if [ $ME == acme-tinydns-client-delete ]; then
+  METHOD=DELETE
+else
+  METHOD=PUT
+fi
 
-  # FIXME: remove -k once finished testing
-  if [ -n "$ATAUSER" -a -n "$ATAPASS" ]; then
-    curl $* -k -u "$ATAUSER:$ATAPASS" -X PUT --data-binary @- $URL/$CERTBOT_DOMAIN <<EOD
+# FIXME: remove -k once finished testing
+if [ -n "$ATAUSER" -a -n "$ATAPASS" ]; then
+  curl $* -k -sS -u "$ATAUSER:$ATAPASS" -X $METHOD --data-binary @- $URL/$CERTBOT_DOMAIN <<EOD
 '_acme-challenge.$CERTBOT_DOMAIN:$CERTBOT_VALIDATION:$TTL
 EOD
-
-  else
-    curl $* -k --netrc -X PUT --data-binary @- $URL/$CERTBOT_DOMAIN <<EOD
-'_acme-challenge.$CERTBOT_DOMAIN:$CERTBOT_VALIDATION:$TTL
-EOD
-  fi
 
 else
-  # Cleanup mode
-  curl $* -k --netrc -X DELETE $URL/$CERTBOT_DOMAIN
+  curl $* -k -sS --netrc -X $METHOD --data-binary @- $URL/$CERTBOT_DOMAIN <<EOD
+'_acme-challenge.$CERTBOT_DOMAIN:$CERTBOT_VALIDATION:$TTL
+EOD
 fi
 
