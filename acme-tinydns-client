@@ -2,6 +2,17 @@
 #
 # Letsencrypt certbot client to work with acme-tinydns-apitinyfile
 #
+# e.g.
+# certbot certonly \
+# --preferred-challenges dns \
+# --email $EMAIL \
+# --manual \
+# --manual-auth-hook /usr/bin/acme-tinydns-client \
+# --manual-cleanup-hook /usr/bin/acme-tinydns-client \
+# --manual-public-ip-logging-ok \
+# --domain $DOM \
+# --domain "*.$DOM"
+#
 
 if [ -z "$CERTBOT_DOMAIN" -o -z "$CERTBOT_VALIDATION" ]; then
   echo '$CERTBOT_DOMAIN and $CERTBOT_VALIDATION environment variables are required.'
@@ -16,12 +27,17 @@ fi
 # Defaults
 TTL=360
 
-if [ ! -f acme-tinydns-client.conf ]; then
+if [ -f /etc/acme-tinydns-client.conf ]; then
+  source /etc/acme-tinydns-client.conf
+
+elif [ -f acme-tinydns-client.conf ]; then
+  source acme-tinydns-client.conf
+
+else
   echo 'No acme-tinydns-client.conf file found'
   exit 4
 fi
 
-source acme-tinydns-client.conf
 
 if [ -z "$URL" ]; then
   echo 'No URL set in acme-tinydns-client.conf!'
