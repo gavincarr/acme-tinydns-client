@@ -6,6 +6,7 @@
 /.env.local
 /.netrc
 /DevNotes
+/EXCLUDE
 /TODO
 /acme-tinydns-client.conf
 /c.out
