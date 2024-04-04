@@ -4,12 +4,12 @@
 #
 # e.g.
 # certbot certonly \
+# --agree-tos --no-eff-email --renew-by-default \
 # --preferred-challenges dns \
 # --email $EMAIL \
 # --manual \
 # --manual-auth-hook /usr/bin/acme-tinydns-client \
-# --manual-cleanup-hook /usr/bin/acme-tinydns-client \
-# --manual-public-ip-logging-ok \
+# --manual-cleanup-hook /usr/bin/acme-tinydns-client-delete \
 # --domain $DOM \
 # --domain "*.$DOM"
 #
