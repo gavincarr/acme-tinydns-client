@@ -26,6 +26,7 @@ fi
 
 # Defaults
 TTL=360
+INSECURE=
 
 if [ -f /etc/acme-tinydns-client.conf ]; then
   source /etc/acme-tinydns-client.conf
@@ -50,14 +51,13 @@ else
   METHOD=PUT
 fi
 
-# FIXME: remove -k once finished testing
 if [ -n "$ATAUSER" -a -n "$ATAPASS" ]; then
-  curl $* -k -sS -u "$ATAUSER:$ATAPASS" -X $METHOD --data-binary @- $URL/$CERTBOT_DOMAIN <<EOD
+  curl $* -sS $INSECURE -u "$ATAUSER:$ATAPASS" -X $METHOD --data-binary @- $URL/$CERTBOT_DOMAIN <<EOD
 '_acme-challenge.$CERTBOT_DOMAIN:$CERTBOT_VALIDATION:$TTL
 EOD
 
 else
-  curl $* -k -sS --netrc -X $METHOD --data-binary @- $URL/$CERTBOT_DOMAIN <<EOD
+  curl $* -sS --netrc $INSECURE -X $METHOD --data-binary @- $URL/$CERTBOT_DOMAIN <<EOD
 '_acme-challenge.$CERTBOT_DOMAIN:$CERTBOT_VALIDATION:$TTL
 EOD
 fi
