@@ -11,16 +11,26 @@ to support letsencrypt DNS-01 challenges using tinydns.
 Installation
 ------------
 
-1. Copy `acme-tinydns-client` and `acme-tinydns-client-delete` to
-   somewhere in your PATH e.g.
+If you want to just install to `/usr/bin` and `/etc`, you can just do:
+
+```bash
+sudo make install
+sudo $EDITOR /etc/acme-tinydns-client.conf
+```
+
+
+Or, to install manually:
+
+Copy `acme-tinydns-client` and `acme-tinydns-client-delete` to
+somewhere in your PATH e.g.
 
 ```bash
 sudo cp acme-tinydns-client{,-delete} /usr/local/bin
 ```
 
 
-2. Copy the `acme-tinydns-client-dist.conf` config file to
-   `/etc/acme-tinydns-client.conf`, and update for your environment.
+Copy the `acme-tinydns-client-dist.conf` config file to
+`/etc/acme-tinydns-client.conf`, and update for your environment.
 
 ```bash
 sudo cp acme-tinydns-client-dist.conf /etc/acme-tinydns-client.conf
@@ -28,7 +38,8 @@ sudo $EDITOR /etc/acme-tinydns-client.conf
 ```
 
 
-3. Use the scripts as manual hooks with letsencrypt e.g.
+
+Once installed, you can use the scripts as manual hooks with letsencrypt e.g.
 
 ```bash
 EMAIL=me@example.com
@@ -41,6 +52,7 @@ sudo certbot certonly --agree-tos --no-eff-email --renew-by-default \
   --manual-auth-hook /usr/bin/acme-tinydns-client \
   --manual-cleanup-hook /usr/bin/acme-tinydns-client-delete
 ```
+
 
 
 Author
